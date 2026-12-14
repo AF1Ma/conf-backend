@@ -1,0 +1,30 @@
+name: CI/CD — Conference Platform Backend
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build-and-verify:
+    name: Build & Verify .NET 8 Backend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore ConferencePlatform.Api.sln
+
+      - name: Build Solution (Release)
+        run: dotnet build ConferencePlatform.Api.sln --configuration Release --no-restore
+
+      - name: Publish Verification
+        run: dotnet publish ConferencePlatform.Api/ConferencePlatform.Api.csproj -c Release -o ./publish_output --no-build
